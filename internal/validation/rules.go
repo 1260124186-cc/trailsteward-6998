@@ -43,6 +43,5 @@ func CompletionInput(findings string, items []domain.ChecklistItem) error {
 	return nil
 }
 func AdvisoryInput(item domain.Advisory, now time.Time) error {
-	_ = item.Validate(now)
-	return nil
+	return item.Validate(now)
 }

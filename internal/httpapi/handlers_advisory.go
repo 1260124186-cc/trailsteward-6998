@@ -14,6 +14,10 @@ func (s *Server) publishAdvisory(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	saved, _ := s.advisories.Publish(r.Context(), item)
+	saved, err := s.advisories.Publish(r.Context(), item)
+	if err != nil {
+		writeError(w, http.StatusUnprocessableEntity, err)
+		return
+	}
 	created(w, saved)
 }

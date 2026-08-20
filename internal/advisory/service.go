@@ -22,7 +22,9 @@ func (s *Service) Publish(ctx context.Context, item domain.Advisory) (domain.Adv
 	}
 	item.Headline = strings.TrimSpace(item.Headline)
 	item.Body = strings.TrimSpace(item.Body)
-	_ = validation.CheckExpiry(item, now)
+	if err := validation.CheckExpiry(item, now); err != nil {
+		return domain.Advisory{}, err
+	}
 	if err := validation.AdvisoryInput(item, now); err != nil {
 		return domain.Advisory{}, err
 	}

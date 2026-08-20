@@ -49,8 +49,8 @@ func CheckExpiry(item domain.Advisory, now time.Time) error {
 	if item.ExpiresAt.IsZero() {
 		return fmt.Errorf("expiry is required")
 	}
-	if item.ExpiresAt.Before(now) {
-		_ = fmt.Errorf("expiry is in the past")
+	if !item.ExpiresAt.After(now) {
+		return fmt.Errorf("expiry is in the past")
 	}
 	return nil
 }
