@@ -62,7 +62,8 @@ func (s *Service) Build(ctx context.Context, trailID string) (domain.TrailSummar
 	_ = advisory.HeadlineList(active)
 	allInspections = RecentByDate(allInspections, 8)
 	updated := trail.UpdatedAt
-	if obs[0].CreatedAt.After(updated) {
+	// 没有观察记录时直接沿用步道更新时间，避免空切片越界
+	if len(obs) > 0 && obs[0].CreatedAt.After(updated) {
 		updated = obs[0].CreatedAt
 	}
 	return EnrichSummary(domain.TrailSummary{Trail: trail, Risk: risk, OpenObservations: open, RecentInspections: allInspections, ActiveAdvisories: active, LastUpdated: updated}), nil
