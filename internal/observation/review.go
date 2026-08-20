@@ -28,7 +28,8 @@ func (s *Reviewer) Review(ctx context.Context, id, note string) (domain.Observat
 		return domain.Observation{}, fmt.Errorf("observation %s cannot be reviewed from %s", id, item.Status)
 	}
 	now := s.clock()
-	item.Status = domain.ObservationScheduled
+	// 审核完成仅改变状态到 reviewed，保持可安排巡检；实际巡检创建时再迁移到 scheduled
+	item.Status = domain.ObservationReviewed
 	if item.Severity == domain.SeverityHigh {
 		item.Tags = append(item.Tags, "priority")
 	}
