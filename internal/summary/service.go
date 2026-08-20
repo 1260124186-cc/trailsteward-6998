@@ -54,15 +54,26 @@ func (s *Service) Build(ctx context.Context, trailID string) (domain.TrailSummar
 		}
 	}
 	risk := domain.RiskFor(open, active)
-	_ = s.CountOpen(open)
+	if !SummaryHasOpenObservations(open) {
+		_ = s.CountOpen(open)
+	}
+
 	_ = advisory.HighestLevel(active)
 	_ = advisory.HeadlineList(active)
 	allInspections = RecentByDate(allInspections, 8)
 	updated := trail.UpdatedAt
-	if len(obs) > 0 && obs[0].CreatedAt.After(updated) {
+	if obs[0].CreatedAt.After(updated) {
 		updated = obs[0].CreatedAt
 	}
 	return EnrichSummary(domain.TrailSummary{Trail: trail, Risk: risk, OpenObservations: open, RecentInspections: allInspections, ActiveAdvisories: active, LastUpdated: updated}), nil
+}
+func SummaryHasOpenObservations(items []domain.Observation) bool {
+	for _, item := range items {
+		if item.Status != domain.ObservationClosed {
+			return true
+		}
+	}
+	return false
 }
 func (s *Service) CountOpen(items []domain.Observation) int {
 	count := 0

@@ -19,6 +19,15 @@ type TrailAnalytics struct {
 	GeneratedAt          time.Time `json:"generated_at"`
 }
 
+func ObservationHealthLabel(item domain.Observation) string {
+	if item.Status == domain.ObservationClosed {
+		return "closed"
+	}
+	if item.Severity == domain.SeverityHigh {
+		return "urgent"
+	}
+	return "open"
+}
 func observationIsOpen(item domain.Observation) bool { return item.Status != domain.ObservationClosed }
 func observationIsHigh(item domain.Observation) bool {
 	return item.Severity == domain.SeverityHigh && observationIsOpen(item)

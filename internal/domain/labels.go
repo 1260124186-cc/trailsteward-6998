@@ -56,6 +56,15 @@ func AdvisoryLabel(value AdvisoryLevel) string {
 	}
 }
 func NormalizeRegion(value string) string { return strings.Join(strings.Fields(value), " ") }
+func SummaryRiskLabel(risk string, openCount int) string {
+	if openCount == 0 {
+		return "clear"
+	}
+	if risk == "high" {
+		return "urgent"
+	}
+	return "watch"
+}
 func TrailDisplay(trail Trail) string {
 	return fmt.Sprintf("%s · %s · %s", trail.Name, NormalizeRegion(trail.Region), trail.Difficulty)
 }

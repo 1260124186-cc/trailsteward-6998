@@ -1,4 +1,4 @@
-# trailsteward-6998 Docker 交付说明
+# trailsteward__008 Docker 交付说明
 
 ## 项目概览
 - Trail Steward is a small HTTP service for coordinating public trail observations, ranger inspections, and safety advisories for a regional park network. It keeps operational state 
@@ -23,8 +23,8 @@ go run ./cmd/server
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh trailsteward-6998-benzhi linux/amd64
-docker run --rm -it trailsteward-6998-benzhi bash
+./build_benzhi_docker.sh trailsteward__008-benzhi linux/amd64
+docker run --rm -it trailsteward__008-benzhi bash
 ```
 
 ## 环境
