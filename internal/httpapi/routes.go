@@ -5,6 +5,7 @@ import "net/http"
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
+	mux.HandleFunc("OPTIONS /healthz", s.health)
 	mux.HandleFunc("POST /v1/observations", s.createObservation)
 	mux.HandleFunc("GET /v1/observations", s.listObservations)
 	mux.HandleFunc("POST /v1/observations/{id}/review", s.reviewObservation)

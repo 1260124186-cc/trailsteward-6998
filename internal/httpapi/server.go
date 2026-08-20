@@ -28,7 +28,10 @@ func NewServer(data *store.Memory) *Server {
 	advisories := advisory.NewService(data)
 	return &Server{data: data, intake: intake, reviewer: reviewer, planner: planner, executor: executor, advisories: advisories, summary: summary.NewService(data, intake, executor, advisories)}
 }
-func (s *Server) Handler() http.Handler { return s.routes() }
+func (s *Server) Handler() http.Handler {
+	return s.routes()
+}
+func handlerReady(s *Server) bool { return s != nil }
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)

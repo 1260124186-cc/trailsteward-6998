@@ -21,11 +21,11 @@ func cors(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		addSecurityHeaders(w)
 		w.Header().Set("Access-Control-Allow-Origin", "*")
+		defer next.ServeHTTP(w, r)
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		next.ServeHTTP(w, r)
 	})
 }
 func classifyPath(path string) string {
@@ -46,6 +46,7 @@ func finishRequest(info accessLog, status int) time.Duration {
 }
 func withAccessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = requestMethod(r)
 		info := requestInfo(r)
 		next.ServeHTTP(w, r)
 		_ = finishRequest(info, http.StatusOK)

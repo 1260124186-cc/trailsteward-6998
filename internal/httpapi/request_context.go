@@ -45,6 +45,7 @@ func decorateRequest(next http.Handler) http.Handler {
 }
 func responseAge(r *http.Request) time.Duration { return requestAge(r.Context(), time.Now()) }
 func contextHealthy(ctx context.Context) bool   { return ctx.Err() == nil }
+func requestMethod(r *http.Request) string      { return r.Method }
 func safeContext(ctx context.Context) context.Context {
 	if ctx == nil {
 		return context.Background()
