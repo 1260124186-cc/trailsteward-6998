@@ -1,0 +1,34 @@
+{
+  "shape": "cli",
+  "cli": {
+    "command": "GOCACHE=/tmp/trailsteward-gocache go run ./cmd/cli",
+    "input": "{\"action\":\"summary\"}\n",
+    "expect_output": "trail summary"
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "observation_review",
+      "command": "GOCACHE=/tmp/trailsteward-gocache go run ./cmd/cli",
+      "input": "{\"action\":\"observation\"}\n",
+      "expect_output": "observation reviewed"
+    },
+    {
+      "workflow_id": "inspection_execution",
+      "command": "GOCACHE=/tmp/trailsteward-gocache go run ./cmd/cli",
+      "input": "{\"action\":\"inspection\"}\n",
+      "expect_output": "inspection completed"
+    },
+    {
+      "workflow_id": "advisory_publication",
+      "command": "GOCACHE=/tmp/trailsteward-gocache go run ./cmd/cli",
+      "input": "{\"action\":\"advisory\"}\n",
+      "expect_output": "advisory published"
+    },
+    {
+      "workflow_id": "trail_summary",
+      "command": "GOCACHE=/tmp/trailsteward-gocache go run ./cmd/cli",
+      "input": "{\"action\":\"summary\",\"trail_id\":\"trail-pine\"}\n",
+      "expect_output": "trail summary"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "name": "trailsteward",
+  "summary": "Regional trail stewardship coordination service for observations, inspections, advisories, and public trail summaries.",
+  "user_roles": [
+    "observer",
+    "ranger coordinator",
+    "ranger",
+    "public reader"
+  ],
+  "entities": [
+    "Trail",
+    "Observation",
+    "Inspection",
+    "Advisory",
+    "TrailSummary"
+  ],
+  "workflows": [
+    {
+      "id": "observation_review",
+      "name": "Review a trail observation",
+      "actor": "observer and ranger coordinator",
+      "entry": "POST /v1/observations then POST /v1/observations/{id}/review",
+      "steps": [
+        "validate and store observation",
+        "review severity and transition its status"
+      ],
+      "success": "reviewed observation is visible in the trail summary",
+      "failure": "unknown trail, invalid severity, or already reviewed observation",
+      "verification": "API integration test for create and review"
+    },
+    {
+      "id": "inspection_execution",
+      "name": "Execute a ranger inspection",
+      "actor": "ranger coordinator and ranger",
+      "entry": "POST /v1/inspections then POST /v1/inspections/{id}/complete",
+      "steps": [
+        "create checklist from reviewed observations",
+        "submit findings and close related observations"
+      ],
+      "success": "completed inspection and closed observations",
+      "failure": "unknown observation, incomplete checklist, or repeated completion",
+      "verification": "service test for inspection state transitions"
+    },
+    {
+      "id": "advisory_publication",
+      "name": "Publish a trail advisory",
+      "actor": "ranger coordinator and public reader",
+      "entry": "POST /v1/advisories then GET /v1/trails/{id}/summary",
+      "steps": [
+        "validate level, body, and expiry",
+        "publish advisory and expose it in the summary"
+      ],
+      "success": "current advisory is visible to public readers",
+      "failure": "empty body, invalid expiry, or unknown trail",
+      "verification": "API test for publication and expiry filtering"
+    },
+    {
+      "id": "trail_summary",
+      "name": "Build a public trail summary",
+      "actor": "public reader and ranger coordinator",
+      "entry": "GET /v1/trails/{id}/summary",
+      "steps": [
+        "load trail metadata",
+        "aggregate observations, inspections, and advisories into a risk view"
+      ],
+      "success": "complete summary with current risk and active advisories",
+      "failure": "unknown trail or storage error",
+      "verification": "aggregate service test and HTTP request"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "responsibility": "entities and lifecycle rules",
+      "workflow_ids": [
+        "observation_review",
+        "inspection_execution",
+        "advisory_publication",
+        "trail_summary"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "responsibility": "concurrency-safe in-memory persistence",
+      "workflow_ids": [
+        "observation_review",
+        "inspection_execution",
+        "advisory_publication",
+        "trail_summary"
+      ]
+    },
+    {
+      "package": "internal/observation",
+      "responsibility": "observation intake and review",
+      "workflow_ids": [
+        "observation_review"
+      ]
+    },
+    {
+      "package": "internal/inspection",
+      "responsibility": "inspection planning and completion",
+      "workflow_ids": [
+        "inspection_execution"
+      ]
+    },
+    {
+      "package": "internal/advisory",
+      "responsibility": "public safety advisory lifecycle",
+      "workflow_ids": [
+        "advisory_publication"
+      ]
+    },
+    {
+      "package": "internal/summary",
+      "responsibility": "cross-entity trail aggregation",
+      "workflow_ids": [
+        "trail_summary"
+      ]
+    },
+    {
+      "package": "internal/httpapi",
+      "responsibility": "HTTP decoding, routing, and responses",
+      "workflow_ids": [
+        "observation_review",
+        "inspection_execution",
+        "advisory_publication",
+        "trail_summary"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "purpose": "service health",
+      "workflow_ids": [
+        "trail_summary"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/observations",
+      "purpose": "create observation",
+      "workflow_ids": [
+        "observation_review"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/observations/{id}/review",
+      "purpose": "review observation",
+      "workflow_ids": [
+        "observation_review"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/inspections",
+      "purpose": "create inspection",
+      "workflow_ids": [
+        "inspection_execution"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/inspections/{id}/complete",
+      "purpose": "complete inspection",
+      "workflow_ids": [
+        "inspection_execution"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/advisories",
+      "purpose": "publish advisory",
+      "workflow_ids": [
+        "advisory_publication"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/trails/{id}/summary",
+      "purpose": "read public summary",
+      "workflow_ids": [
+        "trail_summary"
+      ]
+    }
+  ]
+}
