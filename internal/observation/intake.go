@@ -17,6 +17,7 @@ func NewIntake(data *store.Memory) *Intake { return &Intake{data: data, clock: t
 func (s *Intake) Create(ctx context.Context, item domain.Observation) (domain.Observation, error) {
 	now := s.clock()
 	item = validation.EnrichObservation(item, now)
+	item.Tags = validation.CleanTags(item.Tags)
 	if item.CreatedAt.IsZero() {
 		item.CreatedAt = now
 	}

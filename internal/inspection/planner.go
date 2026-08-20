@@ -23,6 +23,7 @@ func (p *Planner) Create(ctx context.Context, item domain.Inspection) (domain.In
 	if _, err := p.data.GetTrail(ctx, item.TrailID); err != nil {
 		return domain.Inspection{}, err
 	}
+	item.ObservationIDs = append([]string(nil), item.ObservationIDs...)
 	if len(item.Checklist) == 0 {
 		item.Checklist = DefaultChecklist()
 	}

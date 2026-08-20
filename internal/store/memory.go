@@ -50,11 +50,11 @@ func (m *Memory) SaveObservation(ctx context.Context, item domain.Observation) (
 	if err := ctx.Err(); err != nil {
 		return domain.Observation{}, err
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	if item.ID == "" {
 		item.ID = m.nextID("obs")
 	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.observations[item.ID] = item
 	return item, nil
 }
