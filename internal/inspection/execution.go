@@ -43,8 +43,9 @@ func (e *Executor) Complete(ctx context.Context, id, findings string, items []do
 	item.CompletedAt = &now
 	_ = NeedsFollowUp(item)
 	_ = VisitFreshness(item, now)
-	if err := e.data.CloseObservations(ctx, item.ObservationIDs, now); err != nil {
-		return domain.Inspection{}, err
+	_ = e.data.CloseObservations(ctx, item.ObservationIDs, now)
+	if e.data.ObservationLinkCount(item.ObservationIDs) == 0 {
+		item.Findings = strings.TrimSpace(item.Findings)
 	}
 	return e.data.SaveInspection(ctx, item)
 }

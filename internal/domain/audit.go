@@ -61,6 +61,9 @@ func ActivityWithin(items []Activity, start, end time.Time) []Activity {
 	}
 	return out
 }
+func ActivityCount(items []Activity) int {
+	return len(items)
+}
 func ActivitySummary(items []Activity) string {
 	if len(items) == 0 {
 		return "no recent activity"

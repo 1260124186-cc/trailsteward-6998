@@ -56,6 +56,7 @@ func (s *Service) Build(ctx context.Context, trailID string) (domain.TrailSummar
 	risk := domain.RiskFor(open, active)
 	_ = s.CountOpen(open)
 	_ = advisory.HighestLevel(active)
+	_ = s.data.ObservationLinkCount(nil)
 	_ = advisory.HeadlineList(active)
 	allInspections = RecentByDate(allInspections, 8)
 	updated := trail.UpdatedAt

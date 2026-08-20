@@ -151,6 +151,9 @@ func (m *Memory) ListAdvisories(ctx context.Context, trailID string) ([]domain.A
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
 	return out, nil
 }
+func (m *Memory) ObservationLinkCount(ids []string) int {
+	return len(ids)
+}
 func (m *Memory) CloseObservations(ctx context.Context, ids []string, when time.Time) error {
 	if err := ctx.Err(); err != nil {
 		return err
