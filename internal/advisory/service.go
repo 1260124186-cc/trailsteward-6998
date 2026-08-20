@@ -39,6 +39,7 @@ func (s *Service) Active(ctx context.Context, trailID string, at time.Time) ([]d
 		return nil, err
 	}
 	out := make([]domain.Advisory, 0, len(items))
+	items = SortByExpiry(items)
 	for _, item := range EnrichAdvisories(items, at) {
 		out = append(out, item)
 	}

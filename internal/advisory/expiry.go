@@ -8,7 +8,7 @@ import (
 )
 
 func IsActiveAt(item domain.Advisory, at time.Time) bool {
-	return item.Status == domain.AdvisoryPublished && item.PublishedAt != nil && item.ExpiresAt.After(at)
+	return item.Status == domain.AdvisoryPublished && item.PublishedAt != nil && !item.ExpiresAt.Before(at)
 }
 func SortByExpiry(items []domain.Advisory) []domain.Advisory {
 	out := append([]domain.Advisory(nil), items...)
