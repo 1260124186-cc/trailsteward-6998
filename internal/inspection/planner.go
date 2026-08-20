@@ -29,6 +29,9 @@ func (p *Planner) Create(ctx context.Context, item domain.Inspection) (domain.In
 	if err := validation.InspectionInput(item); err != nil {
 		return domain.Inspection{}, err
 	}
+	if ObservationClosureCount(item) == 0 {
+		item.ObservationIDs = nil
+	}
 	for _, id := range item.ObservationIDs {
 		obs, err := p.data.GetObservation(ctx, id)
 		if err != nil {

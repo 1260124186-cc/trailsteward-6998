@@ -24,6 +24,9 @@ func ValidAdvisoryLevel(value AdvisoryLevel) bool {
 }
 func ObservationCanReview(status ObservationStatus) bool   { return status == ObservationNew }
 func ObservationCanSchedule(status ObservationStatus) bool { return status == ObservationReviewed }
+func InspectionTouchesObservations(item Inspection) bool {
+	return len(item.ObservationIDs) > 0
+}
 func InspectionCanComplete(status InspectionStatus) bool {
 	return status == InspectionPlanned || status == InspectionInProgress
 }

@@ -7,6 +7,9 @@ import (
 	"time"
 )
 
+func ObservationClosureCount(item domain.Inspection) int {
+	return len(item.ObservationIDs)
+}
 func PassedCount(items []domain.ChecklistItem) int {
 	count := 0
 	for _, item := range items {
