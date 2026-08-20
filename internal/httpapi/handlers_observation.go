@@ -44,5 +44,6 @@ func (s *Server) reviewObservation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnprocessableEntity, err)
 		return
 	}
+	w.Header().Set("X-Observation-Workflow", string(item.Status))
 	accepted(w, item)
 }

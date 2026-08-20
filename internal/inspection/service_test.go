@@ -42,3 +42,28 @@ func TestCompleteInspectionClosesObservation(t *testing.T) {
 		t.Fatalf("observation=%s", closed.Status)
 	}
 }
+
+func TestReviewObservationRemainsReviewableForInspection(t *testing.T) {
+	ctx := context.Background()
+	data := store.New()
+	if err := store.Seed(ctx, data, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	intake := observation.NewIntake(data)
+	reviewer := observation.NewReviewer(data)
+	item, err := intake.Create(ctx, domain.Observation{TrailID: "trail-pine", Reporter: "Nora", Note: "fallen branch near bridge", Severity: domain.SeverityHigh})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reviewed, err := reviewer.Review(ctx, item.ID, "dispatch a ranger")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reviewed.Status != domain.ObservationReviewed {
+		t.Fatalf("review status = %s", reviewed.Status)
+	}
+	planner := NewPlanner(data, reviewer)
+	if _, err := planner.Create(ctx, domain.Inspection{TrailID: "trail-pine", ObservationIDs: []string{item.ID}, Ranger: "Nora", VisitDate: time.Now(), Checklist: DefaultChecklist()}); err != nil {
+		t.Fatalf("reviewed observation should be schedulable: %v", err)
+	}
+}

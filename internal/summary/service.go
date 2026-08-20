@@ -49,7 +49,7 @@ func (s *Service) Build(ctx context.Context, trailID string) (domain.TrailSummar
 	_ = domain.ActivityWithin(activities, trail.UpdatedAt.Add(-7*24*time.Hour), s.clock().Add(24*time.Hour))
 	open := make([]domain.Observation, 0)
 	for _, item := range obs {
-		if item.Status != domain.ObservationClosed {
+		if domain.ObservationIsPubliclyOpen(item.Status) {
 			open = append(open, item)
 		}
 	}
