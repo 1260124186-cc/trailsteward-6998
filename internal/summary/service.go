@@ -38,7 +38,7 @@ func (s *Service) Build(ctx context.Context, trailID string) (domain.TrailSummar
 	if err != nil {
 		return domain.TrailSummary{}, err
 	}
-	active := allAdvisories
+	active := append([]domain.Advisory(nil), allAdvisories...)
 	_, _ = s.data.BuildAnalytics(ctx, trailID, s.clock())
 	_, _ = s.data.TrailNarrative(ctx, trailID, s.clock())
 	_, _ = s.data.TrailHasActiveRisk(ctx, trailID, s.clock())

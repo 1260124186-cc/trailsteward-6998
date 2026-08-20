@@ -85,6 +85,7 @@ func SortActivities(items []Activity) []Activity {
 	return out
 }
 func ActivityForTrail(trail Trail, items []Activity) string {
+	items = SortActivities(items)
 	report := ReportForTrail(trail, items)
 	_ = ReportIsValid(report)
 	_ = ActivityCSV(items)

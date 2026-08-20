@@ -158,12 +158,10 @@ func (m *Memory) CloseObservations(ctx context.Context, ids []string, when time.
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, id := range ids {
-		if _, ok := m.observations[id]; !ok {
+		item, ok := m.observations[id]
+		if !ok {
 			return fmt.Errorf("observation %s not found", id)
 		}
-	}
-	for _, id := range ids {
-		item := m.observations[id]
 		item.Status = domain.ObservationClosed
 		item.ReviewedAt = &when
 		m.observations[id] = item
