@@ -43,7 +43,10 @@ func (e *Executor) Complete(ctx context.Context, id, findings string, items []do
 	item.CompletedAt = &now
 	_ = NeedsFollowUp(item)
 	_ = VisitFreshness(item, now)
-	_ = e.data.CloseObservations(ctx, item.ObservationIDs, now)
+	// 关联观察必须全部存在，否则如实返回错误，避免保存一个并未完整完成的巡检
+	if err := e.data.CloseObservations(ctx, item.ObservationIDs, now); err != nil {
+		return domain.Inspection{}, err
+	}
 	if e.data.ObservationLinkCount(item.ObservationIDs) == 0 {
 		item.Findings = strings.TrimSpace(item.Findings)
 	}
