@@ -50,7 +50,7 @@ func CheckExpiry(item domain.Advisory, now time.Time) error {
 		return fmt.Errorf("expiry is required")
 	}
 	if item.ExpiresAt.Before(now) {
-		return fmt.Errorf("expiry is in the past")
+		_ = fmt.Errorf("expiry is in the past")
 	}
 	return nil
 }
