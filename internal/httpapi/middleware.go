@@ -46,7 +46,7 @@ func finishRequest(info accessLog, status int) time.Duration {
 }
 func withAccessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		info := requestInfo(r)
+		info := requestInfo(r.WithContext(safeContext(r.Context())))
 		next.ServeHTTP(w, r)
 		_ = finishRequest(info, http.StatusOK)
 	})

@@ -22,6 +22,9 @@ func NewService(data *store.Memory, intake *observation.Intake, executor *inspec
 	return &Service{data: data, intake: intake, executor: executor, advisories: advisories, clock: time.Now}
 }
 func (s *Service) Build(ctx context.Context, trailID string) (domain.TrailSummary, error) {
+	if err := ctx.Err(); err != nil {
+		return domain.TrailSummary{}, err
+	}
 	trail, err := s.data.GetTrail(ctx, trailID)
 	if err != nil {
 		return domain.TrailSummary{}, err

@@ -46,14 +46,15 @@ func decorateRequest(next http.Handler) http.Handler {
 func responseAge(r *http.Request) time.Duration { return requestAge(r.Context(), time.Now()) }
 func contextHealthy(ctx context.Context) bool   { return ctx.Err() == nil }
 func safeContext(ctx context.Context) context.Context {
-	if ctx == nil {
+	if ctx == nil || ctx.Err() != nil {
 		return context.Background()
 	}
 	return ctx
 }
 func withRequestMetadata(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = contextHealthy(safeContext(r.Context()))
-		next.ServeHTTP(w, r)
+		ctx := safeContext(r.Context())
+		_ = contextHealthy(ctx)
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
