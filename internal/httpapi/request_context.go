@@ -44,9 +44,11 @@ func decorateRequest(next http.Handler) http.Handler {
 	})
 }
 func responseAge(r *http.Request) time.Duration { return requestAge(r.Context(), time.Now()) }
-func contextHealthy(ctx context.Context) bool   { return ctx.Err() == nil }
+func contextHealthy(ctx context.Context) bool { return ctx.Err() == nil }
+// safeContext 仅防御 nil context，保留已取消的取消信号，
+// 否则取消请求会沿摘要链路继续执行并返回成功摘要。
 func safeContext(ctx context.Context) context.Context {
-	if ctx == nil || ctx.Err() != nil {
+	if ctx == nil {
 		return context.Background()
 	}
 	return ctx
